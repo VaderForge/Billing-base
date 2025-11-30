@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products - Inventory Management</title>
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <!-- Skip to main content -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <div class="nav-container">
+      <div class="logo">
+        <h1><i class="fas fa-box icon-lg icon-primary"></i> Inventory Manager</h1>
+      </div>
+      <div class="hamburger" id="hamburger" aria-label="Toggle menu" role="button" tabindex="0">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+      <ul class="nav-menu" id="nav-menu">
+        <li><a href="../index.html" class="nav-link" data-page="dashboard"><i class="fas fa-gauge-high icon-sm icon-mr"></i>Dashboard</a></li>
+        <li><a href="products.html" class="nav-link active" data-page="products"><i class="fas fa-cube icon-sm icon-mr"></i>Products</a></li>
+        <li><a href="categories.html" class="nav-link" data-page="categories"><i class="fas fa-folder icon-sm icon-mr"></i>Categories</a></li>
+        <li><a href="stock.html" class="nav-link" data-page="stock"><i class="fas fa-dolly icon-sm icon-mr"></i>Stock</a></li>
+        <li><a href="billing.html" class="nav-link" data-page="billing"><i class="fas fa-receipt icon-sm icon-mr"></i>Billing</a></li>
+      </ul>
+      <div class="nav-status">
+        <button class="dark-mode-toggle" id="dark-mode-btn" aria-label="Toggle dark mode" title="Toggle dark mode">
+          <i class="fas fa-moon"></i>
+        </button>
+        <span id="connection-status" class="status-dot online" aria-label="Server connection status"></span>
+        <span id="connection-text">Connected</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <div class="container" id="main-content">
+    <!-- Header -->
+    <header class="page-header">
+      <h2>Products</h2>
+      <p class="subtitle">Manage your product inventory</p>
+    </header>
+
+    <!-- Add Product Section -->
+    <section class="recent-section">
+      <div class="section-header">
+        <h3>Add New Product</h3>
+      </div>
+
+      <form id="add-product-form" class="form-row">
+        <div class="form-group" style="grid-column: span 2;">
+          <label for="product-name">Product Name *</label>
+          <input type="text" id="product-name" name="name" placeholder="e.g., Laptop" required>
+          <small class="error-message"></small>
+        </div>
+
+        <div class="form-group">
+          <label for="product-price">Price ($) *</label>
+          <input type="number" id="product-price" name="price" placeholder="999.99" step="0.01" required>
+          <small class="error-message"></small>
+        </div>
+
+        <div class="form-group">
+          <label for="product-stock">Stock Qty *</label>
+          <input type="number" id="product-stock" name="stock" placeholder="50" required>
+          <small class="error-message"></small>
+        </div>
+
+        <div class="form-group" style="grid-column: span 2;">
+          <label for="product-category">Category *</label>
+          <select id="product-category" name="category_id" required>
+            <option value="">Select a category...</option>
+          </select>
+          <small class="error-message"></small>
+        </div>
+
+        <div class="form-group" style="grid-column: span 4;">
+          <label for="product-description">Description</label>
+          <textarea id="product-description" name="description" placeholder="Product details..."></textarea>
+        </div>
+
+        <button type="submit" class="btn primary" style="grid-column: auto;">
+          <i class="fas fa-plus"></i> Add Product
+        </button>
+      </form>
+    </section>
+
+    <!-- Search & Filter -->
+    <section class="recent-section">
+      <div class="section-header">
+        <h3>Products List</h3>
+        <div style="display: flex; gap: 1rem; width: 100%;">
+          <input 
+            type="text" 
+            id="search-input" 
+            placeholder="Search products..." 
+            style="flex: 1; padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border-color);"
+          >
+          <select 
+            id="category-filter" 
+            style="padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border-color);"
+          >
+            <option value="">All Categories</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Products Table -->
+      <div class="table-wrapper">
+        <table class="products-table">
+          <thead>
+            <tr>
+              <th>Product Name</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="products-tbody">
+            <tr class="empty-row">
+              <td colspan="6">Loading products...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Edit Product Modal -->
+  <div id="edit-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Edit Product</h2>
+        <button type="button" class="modal-close" onclick="closeModal('edit-modal')">✕</button>
+      </div>
+
+      <form id="edit-product-form" class="form-row">
+        <input type="hidden" id="edit-product-id">
+
+        <div class="form-group" style="grid-column: span 2;">
+          <label for="edit-product-name">Product Name</label>
+          <input type="text" id="edit-product-name" name="name" required>
+        </div>
+
+        <div class="form-group">
+          <label for="edit-product-price">Price ($)</label>
+          <input type="number" id="edit-product-price" name="price" step="0.01" required>
+        </div>
+
+        <div class="form-group">
+          <label for="edit-product-stock">Stock</label>
+          <input type="number" id="edit-product-stock" name="stock" required>
+        </div>
+
+        <div class="form-group" style="grid-column: span 2;">
+          <label for="edit-product-category">Category</label>
+          <select id="edit-product-category" name="category_id" required></select>
+        </div>
+
+        <div class="form-group" style="grid-column: span 4;">
+          <label for="edit-product-description">Description</label>
+          <textarea id="edit-product-description" name="description"></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn secondary" onclick="closeModal('edit-modal')">Cancel</button>
+          <button type="submit" class="btn primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Loading Spinner -->
+  <div id="loading-spinner" class="spinner hidden">
+    <div class="spinner-circle"></div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="../app.js"></script>
+  <script>
+    let allProducts = [];
+    let allCategories = [];
+
+    // Initialize page
+    document.addEventListener('DOMContentLoaded', () => {
+      loadCategories();
+      loadProducts();
+      setupEventListeners();
+      setInterval(checkConnection, 5000);
+    });
+
+    // Setup event listeners
+    function setupEventListeners() {
+      // Add product form
+      document.getElementById('add-product-form').addEventListener('submit', handleAddProduct);
+
+      // Edit product form
+      document.getElementById('edit-product-form').addEventListener('submit', handleEditProduct);
+
+      // Search input
+      document.getElementById('search-input').addEventListener('input', filterProducts);
+
+      // Category filter
+      document.getElementById('category-filter').addEventListener('change', filterProducts);
+    }
+
+    // Load categories
+    async function loadCategories() {
+      try {
+        const data = await getCategories();
+        allCategories = data.data || [];
+
+        // Populate category dropdowns
+        populateCategoryDropdown('product-category');
+        populateCategoryDropdown('edit-product-category');
+        populateCategoryFilter();
+      } catch (error) {
+        showNotification('Failed to load categories', 'error');
+      }
+    }
+
+    // Populate category dropdown
+    function populateCategoryDropdown(selectId) {
+      const select = document.getElementById(selectId);
+      const options = allCategories.map(cat => 
+        `<option value="${cat.id}">${cat.name}</option>`
+      ).join('');
+      select.innerHTML = `<option value="">Select a category...</option>${options}`;
+    }
+
+    // Populate category filter
+    function populateCategoryFilter() {
+      const select = document.getElementById('category-filter');
+      const options = allCategories.map(cat => 
+        `<option value="${cat.id}">${cat.name}</option>`
+      ).join('');
+      select.innerHTML = `<option value="">All Categories</option>${options}`;
+    }
+
+    // Load all products
+    async function loadProducts() {
+      try {
+        showSpinner();
+        const data = await getProducts();
+        allProducts = data.data || [];
+        renderProducts(allProducts);
+      } catch (error) {
+        showNotification('Failed to load products', 'error');
+      } finally {
+        hideSpinner();
+      }
+    }
+
+    // Render products table
+    function renderProducts(products) {
+      const tbody = document.getElementById('products-tbody');
+
+      if (!products || products.length === 0) {
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="6">No products found</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = products.map(product => {
+        const status = getStockStatus(product.stock);
+        const isCritical = product.stock < 10;
+
+        return `
+          <tr ${isCritical ? 'class="alert-row"' : ''}>
+            <td><strong>${product.name}</strong></td>
+            <td>${product.category_name || 'Uncategorized'}</td>
+            <td>${formatCurrency(product.price)}</td>
+            <td>${product.stock}</td>
+            <td>
+              <span class="stock-badge ${status.class}">
+                ${status.text}
+              </span>
+            </td>
+            <td>
+              <button class="btn-small" onclick="openEditModal(${product.id})">Edit</button>
+              <button class="btn-small" style="background-color: var(--danger-color);" onclick="confirmDelete(${product.id}, '${product.name}')">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Filter products
+    function filterProducts() {
+      const searchTerm = document.getElementById('search-input').value;
+      const categoryId = document.getElementById('category-filter').value;
+
+      let filtered = searchData(allProducts, searchTerm, ['name', 'description']);
+      filtered = filterByCategory(filtered, categoryId);
+
+      renderProducts(filtered);
+    }
+
+    // Handle add product
+    async function handleAddProduct(e) {
+      e.preventDefault();
+      clearFormErrors('add-product-form');
+
+      const formData = {
+        name: document.getElementById('product-name').value,
+        price: parseFloat(document.getElementById('product-price').value),
+        stock: parseInt(document.getElementById('product-stock').value),
+        category_id: parseInt(document.getElementById('product-category').value),
+        description: document.getElementById('product-description').value || null
+      };
+
+      // Validate
+      const validation = validateProductData(formData);
+      if (!validation.isValid) {
+        displayFormErrors(validation.errors);
+        return;
+      }
+
+      try {
+        showSpinner();
+        await createProduct(formData);
+        showNotification('Product added successfully', 'success');
+        clearForm('add-product-form');
+        loadProducts();
+      } catch (error) {
+        showNotification(error.message || 'Failed to add product', 'error');
+      } finally {
+        hideSpinner();
+      }
+    }
+
+    // Open edit modal
+    async function openEditModal(productId) {
+      try {
+        const product = allProducts.find(p => p.id === productId);
+        if (!product) return;
+
+        document.getElementById('edit-product-id').value = product.id;
+        document.getElementById('edit-product-name').value = product.name;
+        document.getElementById('edit-product-price').value = product.price;
+        document.getElementById('edit-product-stock').value = product.stock;
+        document.getElementById('edit-product-category').value = product.category_id;
+        document.getElementById('edit-product-description').value = product.description || '';
+
+        openModal('edit-modal');
+      } catch (error) {
+        showNotification('Failed to load product', 'error');
+      }
+    }
+
+    // Handle edit product
+    async function handleEditProduct(e) {
+      e.preventDefault();
+
+      const productId = parseInt(document.getElementById('edit-product-id').value);
+      const formData = {
+        name: document.getElementById('edit-product-name').value,
+        price: parseFloat(document.getElementById('edit-product-price').value),
+        stock: parseInt(document.getElementById('edit-product-stock').value),
+        category_id: parseInt(document.getElementById('edit-product-category').value),
+        description: document.getElementById('edit-product-description').value || null
+      };
+
+      const validation = validateProductData(formData);
+      if (!validation.isValid) {
+        showNotification('Please fill in all required fields', 'error');
+        return;
+      }
+
+      try {
+        showSpinner();
+        await updateProduct(productId, formData);
+        showNotification('Product updated successfully', 'success');
+        closeModal('edit-modal');
+        loadProducts();
+      } catch (error) {
+        showNotification(error.message || 'Failed to update product', 'error');
+      } finally {
+        hideSpinner();
+      }
+    }
+
+    // Confirm delete
+    function confirmDelete(productId, productName) {
+      if (confirm(`Are you sure you want to delete "${productName}"?`)) {
+        deleteProductItem(productId);
+      }
+    }
+
+    // Delete product
+    async function deleteProductItem(productId) {
+      try {
+        showSpinner();
+        await deleteProduct(productId);
+        showNotification('Product deleted successfully', 'success');
+        loadProducts();
+      } catch (error) {
+        showNotification(error.message || 'Failed to delete product', 'error');
+      } finally {
+        hideSpinner();
+      }
+    }
+
+    // Check connection
+    async function checkConnection() {
+      try {
+        const res = await fetch('http://localhost:5000/api/health');
+        const statusDot = document.getElementById('connection-status');
+        const statusText = document.getElementById('connection-text');
+        
+        if (res.ok) {
+          statusDot.className = 'status-dot online';
+          statusText.textContent = 'Connected';
+        } else {
+          statusDot.className = 'status-dot offline';
+          statusText.textContent = 'Offline';
+        }
+      } catch {
+        document.getElementById('connection-status').className = 'status-dot offline';
+        document.getElementById('connection-text').textContent = 'Offline';
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stock Management - Inventory</title>
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <!-- Skip to main content -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <div class="nav-container">
+      <div class="logo">
+        <h1><i class="fas fa-box icon-lg icon-primary"></i> Inventory Manager</h1>
+      </div>
+      <div class="hamburger" id="hamburger" aria-label="Toggle menu" role="button" tabindex="0">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+      <ul class="nav-menu" id="nav-menu">
+        <li><a href="../index.html" class="nav-link" data-page="dashboard"><i class="fas fa-gauge-high icon-sm icon-mr"></i>Dashboard</a></li>
+        <li><a href="products.html" class="nav-link" data-page="products"><i class="fas fa-cube icon-sm icon-mr"></i>Products</a></li>
+        <li><a href="categories.html" class="nav-link" data-page="categories"><i class="fas fa-folder icon-sm icon-mr"></i>Categories</a></li>
+        <li><a href="stock.html" class="nav-link active" data-page="stock"><i class="fas fa-dolly icon-sm icon-mr"></i>Stock</a></li>
+        <li><a href="billing.html" class="nav-link" data-page="billing"><i class="fas fa-receipt icon-sm icon-mr"></i>Billing</a></li>
+      </ul>
+      <div class="nav-status">
+        <button class="dark-mode-toggle" id="dark-mode-btn" aria-label="Toggle dark mode" title="Toggle dark mode">
+          <i class="fas fa-moon"></i>
+        </button>
+        <span id="connection-status" class="status-dot online" aria-label="Server connection status"></span>
+        <span id="connection-text">Connected</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <div class="container" id="main-content">
+    <!-- Header -->
+    <header class="page-header">
+      <h2>Stock Management</h2>
+      <p class="subtitle">Add stock in and remove stock out</p>
+    </header>
+
+    <!-- Stock Movement Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-bottom: 3rem;">
+      <!-- Stock IN Section -->
+      <section class="recent-section" style="margin-bottom: 0;">
+        <div class="section-header">
+          <h3>📥 Stock IN</h3>
+        </div>
+
+        <form id="stock-in-form" class="form-row" style="grid-template-columns: 1fr;">
+          <div class="form-group">
+            <label for="stock-in-product">Select Product *</label>
+            <select id="stock-in-product" name="product_id" required>
+              <option value="">Choose a product...</option>
+            </select>
+            <small class="error-message"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="stock-in-qty">Quantity *</label>
+            <input type="number" id="stock-in-qty" name="quantity" placeholder="50" min="1" required>
+            <small class="error-message"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="stock-in-notes">Notes</label>
+            <textarea id="stock-in-notes" name="notes" placeholder="e.g., Shipment from supplier..."></textarea>
+          </div>
+
+          <button type="submit" class="btn primary" style="width: 100%;">
+            <i class="fas fa-plus-circle icon-success"></i> Add Stock IN
+          </button>
+        </form>
+      </section>
+
+      <!-- Stock OUT Section -->
+      <section class="recent-section" style="margin-bottom: 0;">
+        <div class="section-header">
+          <h3><i class="fas fa-arrow-down icon-danger"></i> Stock OUT</h3>
+        </div>
+
+        <form id="stock-out-form" class="form-row" style="grid-template-columns: 1fr;">
+          <div class="form-group">
+            <label for="stock-out-product">Select Product *</label>
+            <select id="stock-out-product" name="product_id" required>
+              <option value="">Choose a product...</option>
+            </select>
+            <small class="error-message"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="stock-out-qty">Quantity *</label>
+            <input type="number" id="stock-out-qty" name="quantity" placeholder="10" min="1" required>
+            <small class="error-message"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="stock-out-notes">Notes</label>
+            <textarea id="stock-out-notes" name="notes" placeholder="e.g., Sold to customer..."></textarea>
+          </div>
+
+          <button type="submit" class="btn danger" style="width: 100%;">
+            <i class="fas fa-minus-circle icon-danger"></i> Remove Stock OUT
+          </button>
+        </form>
+      </section>
+    </div>
+
+    <!-- Filter Section -->
+    <section class="recent-section">
+      <div class="section-header">
+        <h3>Stock Movement History</h3>
+        <div style="display: flex; gap: 1rem;">
+          <select id="history-product-filter" style="padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border-color);">
+            <option value="">All Products</option>
+          </select>
+          <select id="history-type-filter" style="padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border-color);">
+            <option value="">All Types</option>
+            <option value="IN">Stock IN</option>
+            <option value="OUT">Stock OUT</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- History Table -->
+      <div class="table-wrapper">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Date & Time</th>
+              <th>Product</th>
+              <th>Type</th>
+              <th>Quantity</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody">
+            <tr class="empty-row">
+              <td colspan="5">Loading history...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div style="display: flex; justify-content: center; gap: 0.5rem; margin-top: 1.5rem;">
+        <button id="prev-btn" class="btn secondary" onclick="previousPage()" style="cursor: pointer;">← Previous</button>
+        <span id="page-info" style="padding: 0.6rem 1rem; display: flex; align-items: center;"></span>
+        <button id="next-btn" class="btn secondary" onclick="nextPage()" style="cursor: pointer;">Next →</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Loading Spinner -->
+  <div id="loading-spinner" class="spinner hidden">
+    <div class="spinner-circle"></div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="../app.js"></script>
+  <script>
+    let allProducts = [];
+    let historyData = [];
+    let currentPage = 1;
+    const itemsPerPage = 10;
+
+    // Initialize page
+    document.addEventListener('DOMContentLoaded', () => {
+      loadProducts();
+      loadHistory();
+      setupEventListeners();
+      setInterval(checkConnection, 5000);
+    });
+
+    // Setup event listeners
+    function setupEventListeners() {
+      document.getElementById('stock-in-form').addEventListener('submit', handleStockIn);
+      document.getElementById('stock-out-form').addEventListener('submit', handleStockOut);
+      document.getElementById('history-product-filter').addEventListener('change', loadHistory);
+      document.getElementById('history-type-filter').addEventListener('change', loadHistory);
+    }
+
+    // Load products
+    async function loadProducts() {
+      try {
+        const data = await getProducts();
+        allProducts = data.data || [];
+        populateProductSelects();
+        populateProductFilter();
+      } catch (error) {
+        showNotification('Failed to load products', 'error');
+      }
+    }
+
+    // Populate product select dropdowns
+    function populateProductSelects() {
+      const inSelect = document.getElementById('stock-in-product');
+      const outSelect = document.getElementById('stock-out-product');
+
+      const options = allProducts.map(p => 
+        `<option value="${p.id}" data-stock="${p.stock}">${p.name} (Stock: ${p.stock})</option>`
+      ).join('');
+
+      inSelect.innerHTML = `<option value="">Choose a product...</option>${options}`;
+      outSelect.innerHTML = `<option value="">Choose a product...</option>${options}`;
+
+      // Update stock display when product changes
+      inSelect.addEventListener('change', updateStockDisplay);
+      outSelect.addEventListener('change', updateStockDisplay);
+    }
+
+    // Populate product filter
+    function populateProductFilter() {
+      const select = document.getElementById('history-product-filter');
+      const options = allProducts.map(p => 
+        `<option value="${p.id}">${p.name}</option>`
+      ).join('');
+      select.innerHTML = `<option value="">All Products</option>${options}`;
+    }
+
+    // Update stock display
+    function updateStockDisplay(e) {
+      const option = e.target.selectedOptions[0];
+      const stock = option.getAttribute('data-stock');
+      
+      if (stock !== null) {
+        const display = e.target.parentElement.querySelector('.stock-display') || 
+                       document.createElement('small');
+        display.className = 'stock-display';
+        display.style.color = 'var(--text-muted)';
+        display.textContent = `Current stock: ${stock}`;
+        
+        if (!e.target.parentElement.querySelector('.stock-display')) {
+          e.target.parentElement.appendChild(display);
+        }
+      }
+    }
+
+    // Load stock history
+    async function loadHistory() {
+      try {
+        showSpinner();
+        currentPage = 1;
+
+        const productId = document.getElementById('history-product-filter').value;
+        const type = document.getElementById('history-type-filter').value;
+
+        const filters = {
+          limit: itemsPerPage,
+          offset: 0
+        };
+
+        if (productId) filters.productId = productId;
+        if (type) filters.type = type;
+
+        const data = await getStockHistory(filters);
+        historyData = data.data || [];
+        renderHistory();
+        updatePagination();
+      } catch (error) {
+        showNotification('Failed to load history', 'error');
+      } finally {
+        hideSpinner();
+      }
+    }
+
+    // Render history table
+    function renderHistory() {
+      const tbody = document.getElementById('history-tbody');
+
+      if (!historyData || historyData.length === 0) {
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="5">No stock movements yet</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = historyData.map(item => {
+        const badgeClass = item.movement_type === 'IN' ? 'in' : 'out';
+        const badgeText = item.movement_type === 'IN' ? '📥 IN' : '📤 OUT';
+
+        return `
+          <tr>
+            <td>${formatDate(item.created_at)}</td>
+            <td><strong>${item.product_name}</strong></td>
+            <td>
+              <span class="badge ${badgeClass}">
+                ${badgeText}
+              </span>
+            </td>
+            <td><strong>${item.quantity}</strong></td>
+            <td>${item.notes || '-'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Update pagination info
+    function updatePagination() {
+      const total = historyData.length;
+      const pageInfo = document.getElementById('page-info');
+      pageInfo.textContent = `Page ${currentPage}`;
+
+      document.getElementById('prev-btn').disabled = currentPage === 1;
+      document.getElementById('next-btn').disabled = total < itemsPerPage;
+    }
+
+    // Next page
+    function nextPage() {
+      currentPage++;
+      renderHistory();
+      updatePagination();
+      window.scrollTo(0, 0);
+    }
+
+    // Previous page
+    function previousPage() {
+      if (currentPage > 1) {
+        currentPage--;
+        renderHistory();
+        updatePagination();
+        window.scrollTo(0, 0);
+      }
+    }
+
+    // Handle stock IN
+    async function handleStockIn(e) {
+      e.preventDefault();
+      clearFormErrors('stock-in-form');
+
+      const productId = parseInt(document.getElementById('stock-in-product').value);
+      const quantity = parseInt(document.getElementById('stock-in-qty').value);
+      const notes = document.getElementById('stock-in-notes').value;
+
+      const validation = validateStockData({ product_id: productId, quantity });
+      if (!validation.isValid) {
+        showNotification('Please select a product and enter quantity', 'error');
+        return;
+      }
+
+      try {
+        showSpinner();
+        await addStockIn(productId, quantity, notes);
+        showNotification('Stock added successfully', 'success');
+
+        // Clear form
+        document.getElementById('stock-in-form').reset();
+        document.getElementById('stock-in-qty').value = '';
+
+        // Reload data
+        loadProducts();
+        loadHistory();
+      } catch (error) {
+        showNotification(error.message || 'Failed to add stock', 'error');
+      } finally {
+        hideSpinner();
+      }
+    }
+
+    // Handle stock OUT
+    async function handleStockOut(e) {
+      e.preventDefault();
+      clearFormErrors('stock-out-form');
+
+      const productId = parseInt(document.getElementById('stock-out-product').value);
+      const quantity = parseInt(document.getElementById('stock-out-qty').value);
+      const notes = document.getElementById('stock-out-notes').value;
+
+      const validation = validateStockData({ product_id: productId, quantity });
+      if (!validation.isValid) {
+        showNotification('Please select a product and enter quantity', 'error');
+        return;
+      }
+
+      try {
+        showSpinner();
+        await removeStockOut(productId, quantity, notes);
+        showNotification('Stock removed successfully', 'success');
+
+        // Clear form
+        document.getElementById('stock-out-form').reset();
+        document.getElementById('stock-out-qty').value = '';
+
+        // Reload data
+        loadProducts();
+        loadHistory();
+      } catch (error) {
+        showNotification(error.message || 'Failed to remove stock', 'error');
+      } finally {
+        hideSpinner();
+      }
+    }
+
+    // Check connection
+    async function checkConnection() {
+      try {
+        const res = await fetch('http://localhost:5000/api/health');
+        const statusDot = document.getElementById('connection-status');
+        const statusText = document.getElementById('connection-text');
+        
+        if (res.ok) {
+          statusDot.className = 'status-dot online';
+          statusText.textContent = 'Connected';
+        } else {
+          statusDot.className = 'status-dot offline';
+          statusText.textContent = 'Offline';
+        }
+      } catch {
+        document.getElementById('connection-status').className = 'status-dot offline';
+        document.getElementById('connection-text').textContent = 'Offline';
+      }
+    }
+  </script>
+</body>
+</html>

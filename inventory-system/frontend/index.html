@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventory Management System - Dashboard</title>
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Skip to main content -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <div class="nav-container">
+      <div class="logo">
+        <h1><i class="fas fa-box icon-lg icon-primary"></i> Inventory Manager</h1>
+      </div>
+      <div class="hamburger" id="hamburger" aria-label="Toggle menu" role="button" tabindex="0">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+      <ul class="nav-menu" id="nav-menu">
+        <li><a href="index.html" class="nav-link active" data-page="dashboard"><i class="fas fa-gauge-high icon-sm icon-mr"></i>Dashboard</a></li>
+        <li><a href="pages/products.html" class="nav-link" data-page="products"><i class="fas fa-cube icon-sm icon-mr"></i>Products</a></li>
+        <li><a href="pages/categories.html" class="nav-link" data-page="categories"><i class="fas fa-folder icon-sm icon-mr"></i>Categories</a></li>
+        <li><a href="pages/stock.html" class="nav-link" data-page="stock"><i class="fas fa-dolly icon-sm icon-mr"></i>Stock</a></li>
+        <li><a href="pages/billing.html" class="nav-link" data-page="billing"><i class="fas fa-receipt icon-sm icon-mr"></i>Billing</a></li>
+      </ul>
+      <div class="nav-status">
+        <button class="dark-mode-toggle" id="dark-mode-btn" aria-label="Toggle dark mode" title="Toggle dark mode">
+          <i class="fas fa-moon"></i>
+        </button>
+        <span id="connection-status" class="status-dot online" aria-label="Server connection status"></span>
+        <span id="connection-text">Connected</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <div class="container" id="main-content">
+    <!-- Header -->
+    <header class="page-header">
+      <h2>Dashboard</h2>
+      <p class="subtitle">Welcome to Inventory Management System</p>
+    </header>
+
+    <!-- Stats Cards Section -->
+    <section class="stats-section" aria-label="Inventory statistics">
+      <div class="stat-card" role="region" aria-label="Total Products">
+        <div class="stat-icon"><i class="fas fa-chart-bar icon-lg icon-primary" aria-hidden="true"></i></div>
+        <div class="stat-content">
+          <h3>Total Products</h3>
+          <p class="stat-value" id="total-products">0</p>
+          <small>Items in inventory</small>
+          <div class="stat-comparison up" id="products-compare">
+            <i class="fas fa-arrow-trend-up"></i>
+            <span>+0 from last month</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-card" role="region" aria-label="Total Categories">
+        <div class="stat-icon"><i class="fas fa-tag icon-lg icon-success" aria-hidden="true"></i></div>
+        <div class="stat-content">
+          <h3>Total Categories</h3>
+          <p class="stat-value" id="total-categories">0</p>
+          <small>Product categories</small>
+          <div class="stat-comparison up" id="categories-compare">
+            <i class="fas fa-arrow-trend-up"></i>
+            <span>+0 from last month</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-card alert" role="region" aria-label="Low Stock Items Alert">
+        <div class="stat-icon"><i class="fas fa-triangle-exclamation icon-lg icon-warning" aria-hidden="true"></i></div>
+        <div class="stat-content">
+          <h3>Low Stock Items</h3>
+          <p class="stat-value" id="low-stock-count">0</p>
+          <small>Need reordering</small>
+          <div class="stat-comparison down" id="stock-compare">
+            <i class="fas fa-arrow-trend-down"></i>
+            <span>Requires attention</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-card" role="region" aria-label="Total Inventory Value">
+        <div class="stat-icon"><i class="fas fa-chart-line icon-lg icon-info" aria-hidden="true"></i></div>
+        <div class="stat-content">
+          <h3>Total Value</h3>
+          <p class="stat-value" id="total-inventory-value">$0</p>
+          <small>Inventory worth</small>
+          <div class="stat-comparison up" id="value-compare">
+            <i class="fas fa-arrow-trend-up"></i>
+            <span>+$0 from last month</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Actions -->
+    <section class="quick-actions" aria-label="Quick action buttons">
+      <h3><i class="fas fa-bolt icon-mr"></i>Quick Actions</h3>
+      <div class="actions-grid">
+        <a href="pages/products.html" class="action-btn primary" title="Navigate to add a new product">
+          <span class="btn-icon"><i class="fas fa-plus" aria-hidden="true"></i></span>
+          <span>Add Product</span>
+        </a>
+        <a href="pages/categories.html" class="action-btn secondary" title="Navigate to manage categories">
+          <span class="btn-icon"><i class="fas fa-folder" aria-hidden="true"></i></span>
+          <span>Manage Categories</span>
+        </a>
+        <a href="pages/stock.html" class="action-btn secondary" title="Navigate to stock management">
+          <span class="btn-icon"><i class="fas fa-dolly" aria-hidden="true"></i></span>
+          <span>Stock In/Out</span>
+        </a>
+        <button class="action-btn secondary" id="refresh-btn" title="Refresh dashboard data">
+          <span class="btn-icon"><i class="fas fa-rotate animate-spin" aria-hidden="true"></i></span>
+          <span>Refresh Data</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Recent Transactions -->
+    <section class="recent-section">
+      <div class="section-header">
+        <h3><i class="fas fa-arrow-right-arrow-left icon-mr"></i>Recent Stock Movements</h3>
+        <a href="pages/stock.html" class="view-all" aria-label="View all stock movements">View All <i class="fas fa-arrow-right"></i></a>
+      </div>
+      
+      <div class="table-wrapper">
+        <table class="transactions-table" role="table" aria-label="Recent stock movements table">
+          <thead>
+            <tr>
+              <th scope="col">Product</th>
+              <th scope="col">Type</th>
+              <th scope="col">Quantity</th>
+              <th scope="col">Date & Time</th>
+              <th scope="col">Notes</th>
+            </tr>
+          </thead>
+          <tbody id="recent-transactions">
+            <tr class="empty-row">
+              <td colspan="5"><i class="fas fa-inbox icon-mr"></i>Loading transactions...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Low Stock Alert -->
+    <section class="low-stock-section">
+      <div class="section-header">
+        <h3><i class="fas fa-triangle-exclamation icon-warning icon-mr"></i> Low Stock Alert</h3>
+      </div>
+      
+      <div class="table-wrapper">
+        <table class="alert-table" role="table" aria-label="Low stock items requiring reorder">
+          <thead>
+            <tr>
+              <th scope="col">Product</th>
+              <th scope="col">Current Stock</th>
+              <th scope="col">Threshold</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody id="low-stock-items">
+            <tr class="empty-row">
+              <td colspan="4"><i class="fas fa-check-circle icon-success icon-mr"></i>All products are well stocked</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+      </div>
+    </section>
+  </div>
+
+  <!-- Loading Spinner -->
+  <div id="loading-spinner" class="spinner hidden">
+    <div class="spinner-circle"></div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="app.js"></script>
+  <script>
+    // Initialize dashboard on page load
+    document.addEventListener('DOMContentLoaded', () => {
+      loadDashboardData();
+      
+      // Refresh button
+      document.getElementById('refresh-btn').addEventListener('click', () => {
+        loadDashboardData();
+      });
+
+      // Check connection status every 5 seconds
+      setInterval(checkConnection, 5000);
+    });
+
+    // Load all dashboard data
+    async function loadDashboardData() {
+      try {
+        // Show loading state
+        showSpinner();
+
+        // Parallel API calls for better performance
+        const [productsRes, categoriesRes, stockRes] = await Promise.all([
+          fetch('http://localhost:5000/api/products'),
+          fetch('http://localhost:5000/api/categories'),
+          fetch('http://localhost:5000/api/stock/history?limit=10&offset=0')
+        ]);
+
+        if (!productsRes.ok || !categoriesRes.ok || !stockRes.ok) {
+          throw new Error('Failed to fetch data');
+        }
+
+        const productsData = await productsRes.json();
+        const categoriesData = await categoriesRes.json();
+        const stockData = await stockRes.json();
+
+        // Update stats
+        updateStats(productsData.data, categoriesData.data);
+        
+        // Update transactions
+        updateRecentTransactions(stockData.data);
+        
+        // Update low stock items
+        updateLowStockItems(productsData.data);
+
+        // Update connection status
+        updateConnectionStatus(true);
+
+      } catch (error) {
+        console.error('Error loading dashboard:', error);
+        updateConnectionStatus(false);
+        showNotification('Failed to load dashboard data', 'error');
+      } finally {
+        hideSpinner();
+      }
+    }
+
+    // Update dashboard statistics
+    function updateStats(products, categories) {
+      const lowStockThreshold = 10;
+      const lowStockCount = products.filter(p => p.stock < lowStockThreshold).length;
+      const totalValue = products.reduce((sum, p) => sum + (p.price * p.stock), 0);
+
+      document.getElementById('total-products').textContent = products.length;
+      document.getElementById('total-categories').textContent = categories.length;
+      document.getElementById('low-stock-count').textContent = lowStockCount;
+      document.getElementById('total-inventory-value').textContent = `$${totalValue.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+    }
+
+    // Update recent transactions table
+    function updateRecentTransactions(transactions) {
+      const tbody = document.getElementById('recent-transactions');
+      
+      if (!transactions || transactions.length === 0) {
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="5">No transactions yet</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = transactions.map(t => `
+        <tr>
+          <td>
+            <strong>${t.product_name || 'Unknown'}</strong>
+          </td>
+          <td>
+            <span class="badge ${t.movement_type === 'IN' ? 'in' : 'out'}">
+              ${t.movement_type === 'IN' ? '📥 IN' : '📤 OUT'}
+            </span>
+          </td>
+          <td><strong>${t.quantity}</strong></td>
+          <td>${new Date(t.created_at).toLocaleString()}</td>
+          <td>${t.notes || '-'}</td>
+        </tr>
+      `).join('');
+    }
+
+    // Update low stock items
+    function updateLowStockItems(products) {
+      const lowStockThreshold = 10;
+      const lowStockProducts = products.filter(p => p.stock < lowStockThreshold);
+      const tbody = document.getElementById('low-stock-items');
+
+      if (lowStockProducts.length === 0) {
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="4">All products are well stocked</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = lowStockProducts.map(p => `
+        <tr class="alert-row">
+          <td><strong>${p.name}</strong></td>
+          <td><span class="stock-badge critical">${p.stock}</span></td>
+          <td>${lowStockThreshold}</td>
+          <td>
+            <a href="pages/stock.html" class="btn-small">Reorder</a>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // Update connection status indicator
+    function updateConnectionStatus(connected) {
+      const statusDot = document.getElementById('connection-status');
+      const statusText = document.getElementById('connection-text');
+      
+      if (connected) {
+        statusDot.className = 'status-dot online';
+        statusText.textContent = 'Connected';
+      } else {
+        statusDot.className = 'status-dot offline';
+        statusText.textContent = 'Offline';
+      }
+    }
+
+    // Check if backend is connected
+    async function checkConnection() {
+      try {
+        const res = await fetch('http://localhost:5000/api/health');
+        updateConnectionStatus(res.ok);
+      } catch {
+        updateConnectionStatus(false);
+      }
+    }
+
+    // Show loading spinner
+    function showSpinner() {
+      document.getElementById('loading-spinner').classList.remove('hidden');
+    }
+
+    // Hide loading spinner
+    function hideSpinner() {
+      document.getElementById('loading-spinner').classList.add('hidden');
+    }
+
+    // Show notification
+    function showNotification(message, type = 'info') {
+      // Create notification element
+      const notification = document.createElement('div');
+      notification.className = `notification ${type}`;
+      notification.textContent = message;
+      document.body.appendChild(notification);
+
+      // Remove after 3 seconds
+      setTimeout(() => notification.remove(), 3000);
+    }
+  </script>
+</body>
+</html>

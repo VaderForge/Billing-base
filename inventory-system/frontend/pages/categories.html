@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Categories - Inventory Management</title>
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <!-- Skip to main content -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <div class="nav-container">
+      <div class="logo">
+        <h1><i class="fas fa-box icon-lg icon-primary"></i> Inventory Manager</h1>
+      </div>
+      <div class="hamburger" id="hamburger" aria-label="Toggle menu" role="button" tabindex="0">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+      <ul class="nav-menu" id="nav-menu">
+        <li><a href="../index.html" class="nav-link" data-page="dashboard"><i class="fas fa-gauge-high icon-sm icon-mr"></i>Dashboard</a></li>
+        <li><a href="products.html" class="nav-link" data-page="products"><i class="fas fa-cube icon-sm icon-mr"></i>Products</a></li>
+        <li><a href="categories.html" class="nav-link active" data-page="categories"><i class="fas fa-folder icon-sm icon-mr"></i>Categories</a></li>
+        <li><a href="stock.html" class="nav-link" data-page="stock"><i class="fas fa-dolly icon-sm icon-mr"></i>Stock</a></li>
+        <li><a href="billing.html" class="nav-link" data-page="billing"><i class="fas fa-receipt icon-sm icon-mr"></i>Billing</a></li>
+      </ul>
+      <div class="nav-status">
+        <button class="dark-mode-toggle" id="dark-mode-btn" aria-label="Toggle dark mode" title="Toggle dark mode">
+          <i class="fas fa-moon"></i>
+        </button>
+        <span id="connection-status" class="status-dot online" aria-label="Server connection status"></span>
+        <span id="connection-text">Connected</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <div class="container" id="main-content">
+    <!-- Header -->
+    <header class="page-header">
+      <h2>Categories</h2>
+      <p class="subtitle">Organize your products with categories</p>
+    </header>
+
+    <!-- Add Category Section -->
+    <section class="recent-section">
+      <div class="section-header">
+        <h3>Add New Category</h3>
+      </div>
+
+      <form id="add-category-form" style="display: flex; gap: 1rem;">
+        <div class="form-group" style="flex: 1; margin-bottom: 0;">
+          <input 
+            type="text" 
+            id="category-name" 
+            name="name" 
+            placeholder="e.g., Electronics, Furniture..." 
+            required
+          >
+          <small class="error-message"></small>
+        </div>
+        <button type="submit" class="btn primary" style="align-self: flex-end;">
+          <i class="fas fa-plus"></i> Add Category
+        </button>
+      </form>
+    </section>
+
+    <!-- Categories List -->
+    <section class="recent-section">
+      <div class="section-header">
+        <h3>All Categories</h3>
+        <div id="category-count" style="color: var(--text-muted);">0 categories</div>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="categories-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Category Name</th>
+              <th>Products Count</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="categories-tbody">
+            <tr class="empty-row">
+              <td colspan="4">Loading categories...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Edit Category Modal -->
+  <div id="edit-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Edit Category</h2>
+        <button type="button" class="modal-close" onclick="closeModal('edit-modal')">✕</button>
+      </div>
+
+      <form id="edit-category-form">
+        <input type="hidden" id="edit-category-id">
+
+        <div class="form-group">
+          <label for="edit-category-name">Category Name</label>
+          <input type="text" id="edit-category-name" name="name" required>
+          <small class="error-message"></small>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn secondary" onclick="closeModal('edit-modal')">Cancel</button>
+          <button type="submit" class="btn primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Loading Spinner -->
+  <div id="loading-spinner" class="spinner hidden">
+    <div class="spinner-circle"></div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="../app.js"></script>
+  <script>
+    let allCategories = [];
+    let allProducts = [];
+
+    // Initialize page
+    document.addEventListener('DOMContentLoaded', () => {
+      loadCategories();
+      loadProducts();
+      setupEventListeners();
+      setInterval(checkConnection, 5000);
+    });
+
+    // Setup event listeners
+    function setupEventListeners() {
+      document.getElementById('add-category-form').addEventListener('submit', handleAddCategory);
+      document.getElementById('edit-category-form').addEventListener('submit', handleEditCategory);
+    }
+
+    // Load categories
+    async function loadCategories() {
+      try {
+        showSpinner();
+        const data = await getCategories();
+        allCategories = data.data || [];
+        renderCategories();
+        updateCategoryCount();
+      } catch (error) {
+        showNotification('Failed to load categories', 'error');
+      } finally {
+        hideSpinner();
+      }
+    }
+
+    // Load products (for counting)
+    async function loadProducts() {
+      try {
+        const data = await getProducts();
+        allProducts = data.data || [];
+      } catch (error) {
+        console.error('Failed to load products:', error);
+      }
+    }
+
+    // Render categories
+    function renderCategories() {
+      const tbody = document.getElementById('categories-tbody');
+
+      if (!allCategories || allCategories.length === 0) {
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="4">No categories yet. Create one!</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = allCategories.map(category => {
+        const productCount = allProducts.filter(p => p.category_id === category.id).length;
+
+        return `
+          <tr>
+            <td>${category.id}</td>
+            <td><strong>${category.name}</strong></td>
+            <td>
+              <span class="badge" style="background-color: var(--primary-light); color: var(--primary-color);">
+                ${productCount} product${productCount !== 1 ? 's' : ''}
+              </span>
+            </td>
+            <td>
+              <button class="btn-small" onclick="openEditModal(${category.id})">Edit</button>
+              <button class="btn-small" style="background-color: var(--danger-color);" onclick="confirmDelete(${category.id}, '${category.name}')">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Update category count
+    function updateCategoryCount() {
+      const count = allCategories.length;
+      document.getElementById('category-count').textContent = `${count} ${count === 1 ? 'category' : 'categories'}`;
+    }
+
+    // Handle add category
+    async function handleAddCategory(e) {
+      e.preventDefault();
+      clearFormErrors('add-category-form');
+
+      const name = document.getElementById('category-name').value.trim();
+
+      if (isEmpty(name)) {
+        showNotification('Category name is required', 'error');
+        return;
+      }
+
+      if (name.length < 2) {
+        showNotification('Category name must be at least 2 characters', 'error');
+        return;
+      }
+
+      try {
+        showSpinner();
+        await createCategory(name);
+        showNotification('Category added successfully', 'success');
+        document.getElementById('category-name').value = '';
+        loadCategories();
+      } catch (error) {
+        showNotification(error.message || 'Failed to add category', 'error');
+      } finally {
+        hideSpinner();
+      }
+    }
+
+    // Open edit modal
+    function openEditModal(categoryId) {
+      const category = allCategories.find(c => c.id === categoryId);
+      if (!category) return;
+
+      document.getElementById('edit-category-id').value = category.id;
+      document.getElementById('edit-category-name').value = category.name;
+
+      openModal('edit-modal');
+    }
+
+    // Handle edit category
+    async function handleEditCategory(e) {
+      e.preventDefault();
+
+      const categoryId = parseInt(document.getElementById('edit-category-id').value);
+      const name = document.getElementById('edit-category-name').value.trim();
+
+      if (isEmpty(name) || name.length < 2) {
+        showNotification('Category name must be at least 2 characters', 'error');
+        return;
+      }
+
+      try {
+        showSpinner();
+        await updateCategory(categoryId, name);
+        showNotification('Category updated successfully', 'success');
+        closeModal('edit-modal');
+        loadCategories();
+      } catch (error) {
+        showNotification(error.message || 'Failed to update category', 'error');
+      } finally {
+        hideSpinner();
+      }
+    }
+
+    // Confirm delete
+    function confirmDelete(categoryId, categoryName) {
+      const productCount = allProducts.filter(p => p.category_id === categoryId).length;
+
+      if (productCount > 0) {
+        showNotification(`Cannot delete category "${categoryName}" - it has ${productCount} product(s)`, 'error');
+        return;
+      }
+
+      if (confirm(`Are you sure you want to delete "${categoryName}"?`)) {
+        deleteCategory(categoryId);
+      }
+    }
+
+    // Delete category
+    async function deleteCategory(categoryId) {
+      try {
+        showSpinner();
+        await deleteCategory(categoryId);
+        showNotification('Category deleted successfully', 'success');
+        loadCategories();
+      } catch (error) {
+        showNotification(error.message || 'Failed to delete category', 'error');
+      } finally {
+        hideSpinner();
+      }
+    }
+
+    // Check connection
+    async function checkConnection() {
+      try {
+        const res = await fetch('http://localhost:5000/api/health');
+        const statusDot = document.getElementById('connection-status');
+        const statusText = document.getElementById('connection-text');
+        
+        if (res.ok) {
+          statusDot.className = 'status-dot online';
+          statusText.textContent = 'Connected';
+        } else {
+          statusDot.className = 'status-dot offline';
+          statusText.textContent = 'Offline';
+        }
+      } catch {
+        document.getElementById('connection-status').className = 'status-dot offline';
+        document.getElementById('connection-text').textContent = 'Offline';
+      }
+    }
+  </script>
+</body>
+</html>
